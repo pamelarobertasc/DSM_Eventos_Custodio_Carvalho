@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}Participantes{% endblock %}
+
+{% block conteudo %}
+    <h1>Participantes</h1>
+
+    <!-- Mostra os erros de validação do controller. -->
+    {% if erro %}
+        <p role="alert">{{ erro }}</p>
+    {% endif %}
+
+    <h2>{{ 'Editar participante' if participante else 'Cadastrar participante' }}</h2>
+
+    <!-- Escolhe a rota de cadastro ou edição. -->
+    <form method="post" action="{{ url_for('participante.editar', id=participante.id) if participante else url_for('participante.index') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" maxlength="120" value="{{ valores.get('nome', participante.nome if participante else '') }}" required>
+
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" maxlength="120" value="{{ valores.get('email', participante.email if participante else '') }}" required>
+
+        <button type="submit">{{ 'Salvar alterações' if participante else 'Cadastrar' }}</button>
+    </form>
+
+    {% if participante %}
+        <p><a href="{{ url_for('participante.index') }}">Cancelar edição</a></p>
+    {% endif %}
+
+    <h2>Participantes cadastrados</h2>
+
+    <p>Total de participantes: {{ participantes|length }}</p>
+
+    {% if participantes %}
+        <ul>
+            {% for p in participantes %}
+                <li>
+                    <strong>{{ p.nome }}</strong> — {{ p.email }}
+
+                    <a href="{{ url_for('participante.editar', id=p.id) }}">Editar</a>
+
+                    <!-- A exclusão também é protegida no servidor. -->
+                    {% if g.usuario.perfil == 'admin' %}
+                        <form method="post" action="{{ url_for('participante.excluir', id=p.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Excluir participante e suas inscrições</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nenhum participante cadastrado.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('evento.index') }}">Voltar aos eventos</a></p>
+{% endblock %}

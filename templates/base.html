@@ -28,6 +28,10 @@
 
         <!-- Mostra os dados da conta quando existe alguém autenticado. -->
         {% if g.usuario %}
+            <nav aria-label="Menu principal">
+                <a href="{{ url_for('evento.index') }}">Eventos</a>
+                <a href="{{ url_for('participante.index') }}">Participantes</a>
+            </nav>
             <p>
                 Olá, {{ g.usuario.nome }}!
                 Perfil {{ g.usuario.perfil }}.

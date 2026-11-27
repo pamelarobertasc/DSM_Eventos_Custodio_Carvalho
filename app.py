@@ -3,6 +3,7 @@ import os
 import secrets
 import hmac
 from pathlib import Path
+from controllers.participante_controller import participante_bp
 
 # Permite criar um comando para promover uma conta a admin.
 import click
@@ -80,6 +81,7 @@ db.init_app(app)
 app.register_blueprint(evento_bp)
 app.register_blueprint(site_bp)
 app.register_blueprint(auth_bp)
+app.register_blueprint(participante_bp)
 
 
 def token_csrf():
