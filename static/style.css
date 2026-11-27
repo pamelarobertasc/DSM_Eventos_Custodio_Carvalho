@@ -1,72 +1,195 @@
-/* Define a fonte, as cores e a largura da página. */
-body {
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-    max-width: 1000px;
-    margin: 20px auto;
-    padding: 16px;
-    background-color: #faf6ff;
-    color: #24182d;
+/* Cores dos dois temas. */
+:root {
+    --fundo: #f3f6fa;
+    --cartao: #ffffff;
+    --texto: #213047;
+    --borda: #d9e1ec;
+    --roxo: #183b63;
 }
 
-/* Aplica o tema escolhido e guardado no cookie. */
 body.escuro {
-    background-color: #24182d;
-    color: #ffffff;
+    --fundo: #101927;
+    --cartao: #19273a;
+    --texto: #edf3fa;
+    --borda: #394d66;
+    --roxo: #9fc5ef;
     color-scheme: dark;
 }
 
-/* Faz os links acompanharem a cor do texto. */
-a {
-    color: inherit;
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 16px/1.6 "Segoe UI", Arial, sans-serif;
 }
 
-/* Separa o cabeçalho do conteúdo principal. */
-header {
-    border-bottom: 1px solid;
-    padding-bottom: 16px;
-    margin-bottom: 24px;
+a { color: var(--roxo); }
+
+/* Menu fixo à esquerda. */
+.menu-lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 240px;
+    padding: 32px 22px;
+    background: #101927;
+    color: white;
+    overflow-y: auto;
 }
 
-/* Coloca cada identificação de campo em uma linha. */
+.marca {
+    color: white;
+    font-size: 23px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.menu-lateral p { color: #d4c3e6; }
+
+nav {
+    display: grid;
+    gap: 10px;
+    margin-top: 38px;
+}
+
+nav a {
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover,
+nav a[aria-current="page"] {
+    background: #183b63;
+}
+
+/* Cabeçalho e área de trabalho. */
+.area-principal { margin-left: 240px; }
+
+.barra-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--borda);
+    background: var(--cartao);
+}
+
+.perfil {
+    display: block;
+    font-size: 13px;
+}
+
+.acoes-conta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 32px;
+}
+
+h1 { margin-top: 0; line-height: 1.2; }
+h2 { margin-top: 28px; font-size: 21px; }
+
+/* Formulários e listagens em cartões. */
+main > form,
+#consulta-cep,
+main li {
+    padding: 24px;
+    margin: 18px 0;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background: var(--cartao);
+}
+
 label {
     display: block;
-    margin-top: 12px;
+    margin: 14px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
-/* Melhora a leitura e o preenchimento dos campos. */
-input {
+input:not([type="hidden"]),
+select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--texto);
     font: inherit;
-    padding: 8px;
-    max-width: 100%;
-    box-sizing: border-box;
 }
 
-/* Define a aparência dos botões. */
 button {
+    padding: 10px 16px;
+    border: 1px solid var(--roxo);
+    border-radius: 8px;
+    background: var(--roxo);
+    color: var(--cartao);
     font: inherit;
-    padding: 8px 12px;
-    margin: 8px 4px 8px 0;
+    font-weight: 600;
     cursor: pointer;
 }
 
-/* Delimita cada evento da lista. */
-li {
-    margin: 16px 0;
-    padding: 12px;
-    border: 1px solid;
-}
+main form > button,
+#buscar-cep { margin-top: 16px; }
 
-/* Destaca mensagens de erro. */
+button:hover { filter: brightness(1.12); }
+button:disabled { opacity: .55; cursor: wait; }
+
+main ul { padding: 0; list-style: none; }
+main li { overflow-wrap: anywhere; }
+main li form { margin-top: 12px; }
+main li a { display: inline-block; margin: 6px; }
+
+.sucesso,
 .erro,
-[role="alert"] {
-    border: 2px solid;
-    padding: 10px;
+[role="alert"],
+#retorno:not(:empty),
+#endereco:not(:empty) {
+    padding: 14px 18px;
+    border-left: 4px solid var(--roxo);
+    border-radius: 8px;
+    background: var(--cartao);
 }
 
-/* Destaca mensagens de sucesso. */
-.sucesso {
-    border-left: 5px solid;
-    padding: 10px;
+footer {
+    padding: 20px 32px;
+    font-size: 12px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--roxo);
+    outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+/* No celular, o menu passa para o topo. */
+@media (max-width: 760px) {
+    .menu-lateral {
+        position: static;
+        width: 100%;
+        padding: 20px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 16px;
+    }
+
+    .area-principal { margin-left: 0; }
+    .barra-superior, main, footer { padding: 20px; }
 }
