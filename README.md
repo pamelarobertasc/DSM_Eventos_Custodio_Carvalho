@@ -63,9 +63,9 @@ Para encerrar o servidor, pressione Ctrl+C no terminal.
 | app.py | Inicializa o Flask, registra as rotas e prepara o banco |
 | extensions.py | Disponibiliza a instância compartilhada do SQLAlchemy |
 | controllers/ | Recebe as requisições e coordena as operações |
-| models/ | Define Evento, Participante e Inscricao |
-| dao/ | Concentra o acesso aos dados dos eventos |
-| templates/ | Contém os formulários e a listagem |
+| models/ | Define Evento, Participante, Inscricao e Usuario |
+| dao/ | Concentra o acesso aos dados de eventos, usuários, participantes e inscrições |
+| templates/ | Contém as páginas, os formulários e as listagens |
 | data/ | Guarda o exemplo anterior de dados em memória |
 | docs/DER.md | Documenta as entidades e seus relacionamentos |
 | requirements.txt | Lista as dependências |
@@ -105,6 +105,14 @@ Consulte o diagrama e as regras em [docs/DER.md](docs/DER.md).
 - Validação dos campos no servidor.
 - Persistência dos dados após reiniciar a aplicação.
 - Modelos e relacionamentos de participantes e inscrições.
+- Cadastro, listagem e edição de participantes.
+- Validação de e-mail único para participantes.
+- Exclusão de participantes por administradores, removendo suas inscrições.
+- Cadastro e listagem de inscrições.
+- Bloqueio de inscrições duplicadas no mesmo evento.
+- Cancelamento de inscrições por administradores.
+- Validação do limite de vagas antes de cadastrar inscrições.
+- Bloqueio da redução de vagas para menos que o total de inscritos.
 
 ## Rotas disponíveis
 
@@ -118,6 +126,14 @@ Consulte o diagrama e as regras em [docs/DER.md](docs/DER.md).
 | POST | /editar/ID | Valida e salva as alterações |
 | POST | /excluir/ID | Exclui o evento escolhido |
 | GET | /sobre | Exibe a identificação do projeto |
+| GET | /participantes/ | Lista participantes e exibe o formulário |
+| POST | /participantes/ | Valida e cadastra um participante |
+| GET | /participantes/editar/ID | Exibe o formulário de edição |
+| POST | /participantes/editar/ID | Valida e atualiza o participante |
+| POST | /participantes/excluir/ID | Exclui o participante e suas inscrições; exige admin |
+| GET | /inscricoes/ | Lista inscrições e exibe o formulário |
+| POST | /inscricoes/ | Valida participante, evento, duplicidade e vagas; cadastra a inscrição |
+| POST | /inscricoes/cancelar/ID | Cancela a inscrição; exige admin |
 
 Substitua ID pelo identificador do evento.
 
@@ -139,11 +155,46 @@ Um evento inexistente nas rotas de edição ou exclusão recebe resposta 404.
 
 ## Escopo atual
 
-A interface realiza o CRUD de eventos.
+A interface permite gerenciar eventos e participantes, realizar
+inscrições e cancelar inscrições.
 
-Participante e Inscricao estão representados nos modelos do banco.
-As telas dessas entidades e a validação do limite de inscrições por
-vagas ainda estão pendentes.
+As páginas de eventos, participantes e inscrições exigem login.
+Usuários comuns podem cadastrar, consultar e editar eventos e
+participantes, além de realizar inscrições.
+
+A exclusão de eventos e participantes e o cancelamento de inscrições
+são restritos ao perfil administrador. As permissões são conferidas
+no servidor.
+
+Participantes são registros separados das contas de acesso.
+O formulário permite selecionar um participante cadastrado para
+inscrevê-lo em um evento.
+
+### Regras de vagas
+
+- Vagas em branco: evento sem limite de inscrições.
+- Zero vagas: nenhuma inscrição permitida.
+- Cada inscrição ocupa uma vaga.
+- A mesma pessoa não pode ter duas inscrições no mesmo evento.
+- O cancelamento libera a vaga ocupada.
+- O sistema recusa inscrições quando o evento está lotado.
+- Não é permitido reduzir a capacidade abaixo do total de inscritos.
+- Excluir um participante ou evento também remove suas inscrições.
+
+### Testes de participantes e inscrições
+
+1. Cadastrar um participante.
+2. Tentar cadastrar outro com o mesmo e-mail e conferir a recusa.
+3. Editar um participante mantendo seu próprio e-mail.
+4. Inscrever um participante em um evento.
+5. Repetir a inscrição e conferir a recusa.
+6. Cancelar a inscrição como administrador e inscrever novamente.
+7. Criar um evento com uma vaga e realizar uma inscrição.
+8. Tentar inscrever outra pessoa e conferir a recusa por lotação.
+9. Tentar reduzir a capacidade abaixo do total de inscritos.
+10. Cancelar uma inscrição e conferir a liberação da vaga.
+11. Conferir que usuários comuns não podem excluir nem cancelar.
+12. Reiniciar o servidor e conferir a persistência dos registros.
 
 
 
@@ -269,10 +320,28 @@ Documentação do serviço: https://viacep.com.br/
 - Reiniciar o servidor e consultar novamente.
 - Consultar CEP válido, inexistente e incompleto.
 
-## Próxima etapa
+## Publicação e versionamento
 
-Publicação da aplicação, fluxo com branches e pull request,
-e revisão da documentação para a entrega final.
+A aplicação está publicada no PythonAnywhere.
+
+A entrega inclui o fluxo com a branch etapa-5-publicacao e o pull
+request #1 integrado à main:
+
+https://github.com/pamelarobertasc/DSM_Eventos_Custodio_Carvalho/pull/1
+
+As alterações posteriores devem ser enviadas ao GitHub e atualizadas
+no PythonAnywhere. Na pasta do projeto, execute:
+
+```bash
+git pull --ff-only origin main
+```
+
+Após a atualização, clique em Reload na aba Web do PythonAnywhere.
+
+Antes de atualizar uma instalação existente, faça uma cópia de
+segurança do banco. Preserve a pasta instance, que contém o banco
+e a chave local da sessão.
+
 
 ## Documentação da API
 
