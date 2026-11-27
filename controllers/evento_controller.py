@@ -19,7 +19,7 @@ from flask import (
 # Importa as operações do banco e o modelo Evento.
 from dao.evento_dao import EventoDAO
 from models.evento import Evento
-
+from dao.inscricao_dao import InscricaoDAO
 
 # Cria o grupo de rotas de eventos.
 evento_bp = Blueprint("evento", __name__)
@@ -185,6 +185,23 @@ def editar(id):
 
         # Atualiza os dados no banco.
         EventoDAO.atualizar(evento, **campos)
+
+        # Impede reduzir a capacidade abaixo do total de inscritos.
+        total_inscritos = InscricaoDAO.contar_por_evento(evento.id)
+
+        if (
+            campos["vagas"] is not None
+            and campos["vagas"] < total_inscritos
+        ):
+            return mostrar_formulario(
+                erro=(
+                    f"Este evento já possui {total_inscritos} "
+                    "inscrição(ões). A quantidade de vagas não "
+                    "pode ser menor que esse total."
+                ),
+                evento=evento,
+                editar=True,
+            ), 400
 
         # Prepara o aviso de sucesso.
         flash("Evento atualizado!", "sucesso")

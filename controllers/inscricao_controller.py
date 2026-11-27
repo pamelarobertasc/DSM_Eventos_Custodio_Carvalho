@@ -83,6 +83,16 @@ def index():
                 erro="Este participante já está inscrito neste evento."
             ), 400
 
+        # Confere a capacidade antes de cadastrar a inscrição.
+        # None significa que o evento não possui limite de vagas.
+        if evento.vagas is not None:
+            total_inscritos = InscricaoDAO.contar_por_evento(evento.id)
+
+            if total_inscritos >= evento.vagas:
+                return mostrar_formulario(
+                    erro="Este evento não possui vagas disponíveis."
+                ), 400
+
         try:
             inscricao = Inscricao(
                 participante_id=participante_id,
