@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inscrições{% endblock %}
+
+{% block conteudo %}
+    <h1>Inscrições</h1>
+
+    {% if erro %}
+        <p role="alert">{{ erro }}</p>
+    {% endif %}
+
+    <h2>Realizar inscrição</h2>
+
+    <!-- Só permite cadastrar quando existem participantes e eventos. -->
+    {% if participantes and eventos %}
+        <form method="post" action="{{ url_for('inscricao.index') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="participante_id">Participante</label>
+            <select id="participante_id" name="participante_id" required>
+                <option value="">Selecione um participante</option>
+
+                {% for p in participantes %}
+                    <option value="{{ p.id }}" {% if valores.get('participante_id', '') == p.id|string %}selected{% endif %}>{{ p.nome }} — {{ p.email }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="evento_id">Evento</label>
+            <select id="evento_id" name="evento_id" required>
+                <option value="">Selecione um evento</option>
+
+                {% for e in eventos %}
+                    <option value="{{ e.id }}" {% if valores.get('evento_id', '') == e.id|string %}selected{% endif %}>{{ e.nome }} — {{ e.data }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Inscrever</button>
+        </form>
+    {% else %}
+        <p>Cadastre pelo menos um participante e um evento para realizar inscrições.</p>
+    {% endif %}
+
+    <h2>Inscrições realizadas</h2>
+
+    <p>Total de inscrições: {{ inscricoes|length }}</p>
+
+    {% if inscricoes %}
+        <ul>
+            {% for i in inscricoes %}
+                <li>
+                    <strong>{{ i.participante.nome }}</strong>
+                    — {{ i.evento.nome }}
+                    — Data do evento: {{ i.evento.data }}
+                    — Inscrição: {{ i.data_inscricao.strftime('%d/%m/%Y %H:%M') }} UTC
+
+                    <!-- O cancelamento também exige perfil admin no servidor. -->
+                    {% if g.usuario.perfil == 'admin' %}
+                        <form method="post" action="{{ url_for('inscricao.cancelar', id=i.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Cancelar inscrição</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nenhuma inscrição realizada.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('participante.index') }}">Gerenciar participantes</a></p>
+    <p><a href="{{ url_for('evento.index') }}">Voltar aos eventos</a></p>
+{% endblock %}
